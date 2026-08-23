@@ -8,6 +8,64 @@
 
     emailjs.init(EMAILJS_PUBLIC_KEY);
 
+    const activateNavItem = (link) => {
+        const navLinks = document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item');
+
+        navLinks.forEach((item) => {
+            const isActive = item === link;
+            item.classList.toggle('active', isActive);
+            if (isActive) {
+                item.setAttribute('aria-current', 'page');
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const activateNavFromPage = () => {
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+        const mapping = {
+            'index.html': '.nav-item.nav-link[href="index.html"]',
+            'about.html': '.nav-item.nav-link[href="about.html"]',
+            'service.html': '.nav-item.nav-link[href="service.html"]',
+            'contact.html': '.nav-item.nav-link[href="contact.html"]',
+            'blog.html': '.nav-link.dropdown-toggle',
+            'detail.html': '.nav-link.dropdown-toggle',
+            'detail-1.html': '.nav-link.dropdown-toggle',
+            'detail-2.html': '.nav-link.dropdown-toggle',
+            'detail-3.html': '.nav-link.dropdown-toggle',
+            'detail-4.html': '.nav-link.dropdown-toggle',
+            'detail-5.html': '.nav-link.dropdown-toggle',
+            'detail-6.html': '.nav-link.dropdown-toggle',
+            'price.html': '.nav-link.dropdown-toggle',
+            'feature.html': '.nav-link.dropdown-toggle',
+            'team.html': '.nav-link.dropdown-toggle',
+            'testimonial.html': '.nav-link.dropdown-toggle',
+            'quote.html': '.nav-link.dropdown-toggle'
+        };
+
+        const selector = mapping[currentPage] || '.nav-item.nav-link[href="index.html"]';
+
+        document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item').forEach((item) => {
+            const isActive = item.matches(selector);
+            item.classList.toggle('active', isActive);
+            if (isActive) {
+                item.setAttribute('aria-current', 'page');
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item').forEach((link) => {
+        link.addEventListener('click', function () {
+            activateNavItem(this);
+        });
+    });
+
+    activateNavFromPage();
+
     // Spinner
     var spinner = function () {
         setTimeout(function () {
