@@ -99,7 +99,7 @@
                         </div>
                     </div>
                     <a href="contact.html" class="nav-item nav-link">Contact</a>
-                    <a href="quote.html" class="nav-link nav-cta ms-2">Get a Quote</a>
+                    <a href="https://wa.me/233591642112" class="nav-link nav-cta ms-2" target="_blank" rel="noopener noreferrer">Request a Service</a>
                 </div>
             </div>
         </nav>
@@ -180,63 +180,154 @@
                     <!-- Blog Detail End -->
     
                     <!-- Comment List Start -->
-                    <div class="mb-5">
+                    <div class="mb-5" id="comments-section">
                         <div class="section-title section-title-sm position-relative pb-3 mb-4">
-                            <h3 class="mb-0\">Comments (3)</h3>
+                            <h3 class="mb-0" id="comment-count-label">Comments (0)</h3>
                         </div>
-                        <div class="d-flex mb-4">
-                            <img src="img/user.jpg" class="img-fluid rounded" style="width: 45px; height: 45px;">
-                            <div class="ps-3">
-                                <h6><a href="">John Smith</a> <small><i>01 Jan 2026</i></small></h6>
-                                <p>Excellent article! The microservices approach has really helped us scale our platform. One thing I'd add is the importance of API versioning when scaling across multiple services.</p>
-                                <button class="btn btn-sm btn-light">Reply</button>
-                            </div>
-                        </div>
-                        <div class="d-flex mb-4">
-                            <img src="img/user.jpg" class="img-fluid rounded" style="width: 45px; height: 45px;">
-                            <div class="ps-3">
-                                <h6><a href="">Sarah Johnson</a> <small><i>03 Jan 2026</i></small></h6>
-                                <p>Great insights on database optimization. We implemented read replicas and saw a 40% improvement in query response times. Highly recommended!</p>
-                                <button class="btn btn-sm btn-light">Reply</button>
-                            </div>
-                        </div>
-                        <div class="d-flex ms-5 mb-4">
-                            <img src="img/user.jpg" class="img-fluid rounded" style="width: 45px; height: 45px;">
-                            <div class="ps-3">
-                                <h6><a href="">Adam Adebesin</a> <small><i>03 Jan 2026</i></small></h6>
-                                <p>@Sarah Thank you for sharing your results! Database optimization is indeed a game-changer for application performance.</p>
-                                <button class="btn btn-sm btn-light">Reply</button>
-                            </div>
-                        </div>
+                        <div id="comments-list"></div>
                     </div>
                     <!-- Comment List End -->
-    
+
                     <!-- Comment Form Start -->
-                    <div class="bg-light rounded p-5">
+                    <div class="bg-light rounded p-5" id="comment-form-wrapper">
                         <div class="section-title section-title-sm position-relative pb-3 mb-4">
-                            <h3 class="mb-0">Leave A Comment</h3>
+                            <h3 class="mb-0" id="comment-form-title">Leave A Comment</h3>
                         </div>
-                        <form>
+                        <input type="hidden" id="reply-to-id" value="">
+                        <form id="comment-form">
                             <div class="row g-3">
                                 <div class="col-12 col-sm-6">
-                                    <input type="text" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;">
+                                    <input type="text" id="comment-name" class="form-control bg-white border-0" placeholder="Your Name" style="height: 55px;" required>
                                 </div>
                                 <div class="col-12 col-sm-6">
-                                    <input type="email" class="form-control bg-white border-0" placeholder="Your Email" style="height: 55px;">
+                                    <input type="email" id="comment-email" class="form-control bg-white border-0" placeholder="Your Email (optional)" style="height: 55px;">
                                 </div>
                                 <div class="col-12">
-                                    <input type="text" class="form-control bg-white border-0" placeholder="Website" style="height: 55px;">
+                                    <textarea id="comment-text" class="form-control bg-white border-0" rows="5" placeholder="Write your comment..." required></textarea>
                                 </div>
-                                <div class="col-12">
-                                    <textarea class="form-control bg-white border-0" rows="5" placeholder="Comment"></textarea>
-                                </div>
-                                <div class="col-12">
-                                    <button class="btn btn-primary w-100 py-3" type="submit">Leave Your Comment</button>
+                                <div class="col-12 d-flex gap-2">
+                                    <button class="btn btn-primary flex-grow-1 py-3" type="submit">Post Comment</button>
+                                    <button class="btn btn-light py-3 px-4 d-none" type="button" id="cancel-reply-btn">Cancel Reply</button>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <!-- Comment Form End -->
+
+                    <script>
+                    (function () {
+                        const PAGE_KEY = 'blog_comments_' + window.location.pathname.split('/').pop();
+                        const OWNER_ID_KEY = 'blog_comment_owner_id';
+                        const OWNER_ID = localStorage.getItem(OWNER_ID_KEY) || (() => { const id = crypto.randomUUID(); localStorage.setItem(OWNER_ID_KEY, id); return id; })();
+
+                        function getComments() { return JSON.parse(localStorage.getItem(PAGE_KEY) || '[]'); }
+                        function saveComments(c) { localStorage.setItem(PAGE_KEY, JSON.stringify(c)); }
+                        function getInitials(n) { return n.trim().split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase(); }
+                        function formatDate(ts) { return new Date(ts).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}); }
+                        function avatarColor(n) {
+                            const colors = ['#06A3DA','#0582b0','#34AD54','#e67e22','#8e44ad','#e74c3c','#16a085'];
+                            let h = 0; for (let c of n) h = c.charCodeAt(0) + ((h << 5) - h);
+                            return colors[Math.abs(h) % colors.length];
+                        }
+
+                        function buildCommentHTML(c, isReply, parentId) {
+                            const indent = isReply ? 'ms-4 ms-md-5' : '';
+                            const delArgs = isReply ? `'${c.id}','${parentId}'` : `'${c.id}',''`;
+                            const actions = c.ownerId === OWNER_ID ? `<div class="comment-actions">
+                                        <button class="comment-actions-toggle" type="button" aria-label="Comment actions" onclick="this.parentElement.classList.toggle('open')">&#8942;</button>
+                                        <div class="comment-actions-menu">
+                                            <button type="button" onclick="editComment('${c.id}','${parentId}')">Edit</button>
+                                            <button type="button" class="text-danger" onclick="deleteComment(${delArgs})">Delete</button>
+                                        </div>
+                                    </div>` : '';
+                            return `<div class="d-flex mb-4 ${indent}" id="comment-${c.id}">
+                                <div class="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle fw-bold text-white" style="width:42px;height:42px;background:${avatarColor(c.name)};font-size:14px;">${getInitials(c.name)}</div>
+                                <div class="ps-3 flex-grow-1">
+                                    <h6 class="mb-1">${c.name} <small class="text-muted fw-normal"><i>${formatDate(c.ts)}</i></small></h6>
+                                    <p class="mb-1">${c.text}</p>
+                                    <button class="btn btn-sm btn-light me-1" onclick="triggerReply('${c.id}','${c.name.replace(/'/g,"\\'")}')">Reply</button>
+                                    ${actions}
+                                </div>
+                            </div>`;
+                        }
+
+                        function renderComments() {
+                            const comments = getComments();
+                            const total = comments.reduce((n, c) => n + 1 + (c.replies ? c.replies.length : 0), 0);
+                            document.getElementById('comment-count-label').textContent = `Comments (${total})`;
+                            const list = document.getElementById('comments-list');
+                            if (!comments.length) { list.innerHTML = '<p class="text-muted">No comments yet. Be the first to comment!</p>'; return; }
+                            list.innerHTML = comments.map(c =>
+                                buildCommentHTML(c, false, '') + (c.replies || []).map(r => buildCommentHTML(r, true, c.id)).join('')
+                            ).join('');
+                        }
+
+                        window.triggerReply = function (parentId, parentName) {
+                            document.getElementById('reply-to-id').value = parentId;
+                            document.getElementById('comment-form-title').textContent = `Reply to ${parentName}`;
+                            document.getElementById('cancel-reply-btn').classList.remove('d-none');
+                            document.getElementById('comment-form-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            document.getElementById('comment-name').focus();
+                        };
+
+                        window.editComment = function (id, parentId) {
+                            const comments = getComments();
+                            const comment = parentId
+                                ? comments.find(c => c.id === parentId)?.replies?.find(r => r.id === id)
+                                : comments.find(c => c.id === id);
+                            if (!comment || comment.ownerId !== OWNER_ID) return;
+                            const updatedText = prompt('Edit your comment:', comment.text);
+                            if (updatedText === null || !updatedText.trim()) return;
+                            comment.text = updatedText.trim();
+                            saveComments(comments);
+                            renderComments();
+                        };
+
+                        window.deleteComment = function (id, parentId) {
+                            let comments = getComments();
+                            const comment = parentId
+                                ? comments.find(c => c.id === parentId)?.replies?.find(r => r.id === id)
+                                : comments.find(c => c.id === id);
+                            if (!comment || comment.ownerId !== OWNER_ID || !confirm('Delete this comment?')) return;
+                            if (parentId) {
+                                const parent = comments.find(c => c.id === parentId);
+                                if (parent) parent.replies = parent.replies.filter(r => r.id !== id);
+                            } else {
+                                comments = comments.filter(c => c.id !== id);
+                            }
+                            saveComments(comments);
+                            renderComments();
+                        };
+
+                        document.getElementById('cancel-reply-btn').addEventListener('click', function () {
+                            document.getElementById('reply-to-id').value = '';
+                            document.getElementById('comment-form-title').textContent = 'Leave A Comment';
+                            this.classList.add('d-none');
+                        });
+
+                        document.getElementById('comment-form').addEventListener('submit', function (e) {
+                            e.preventDefault();
+                            const name = document.getElementById('comment-name').value.trim();
+                            const text = document.getElementById('comment-text').value.trim();
+                            const parentId = document.getElementById('reply-to-id').value;
+                            if (!name || !text) return;
+                            const entry = { id: Date.now().toString(), name, text, ts: Date.now(), ownerId: OWNER_ID, replies: [] };
+                            const comments = getComments();
+                            if (parentId) {
+                                const parent = comments.find(c => c.id === parentId);
+                                if (parent) { delete entry.replies; parent.replies.push(entry); }
+                            } else { comments.push(entry); }
+                            saveComments(comments);
+                            this.reset();
+                            document.getElementById('reply-to-id').value = '';
+                            document.getElementById('comment-form-title').textContent = 'Leave A Comment';
+                            document.getElementById('cancel-reply-btn').classList.add('d-none');
+                            renderComments();
+                        });
+
+                        renderComments();
+                    })();
+                    </script>
                 </div>
     
                 <!-- Sidebar Start -->

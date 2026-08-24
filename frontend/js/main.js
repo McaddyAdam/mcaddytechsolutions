@@ -23,37 +23,104 @@
     };
 
     const activateNavFromPage = () => {
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-
-        const mapping = {
-            'index.html': '.nav-item.nav-link[href="index.html"]',
-            'about.html': '.nav-item.nav-link[href="about.html"]',
-            'service.html': '.nav-item.nav-link[href="service.html"]',
-            'contact.html': '.nav-item.nav-link[href="contact.html"]',
-            'blog.html': '.nav-link.dropdown-toggle',
-            'detail.html': '.nav-link.dropdown-toggle',
-            'detail-1.html': '.nav-link.dropdown-toggle',
-            'detail-2.html': '.nav-link.dropdown-toggle',
-            'detail-3.html': '.nav-link.dropdown-toggle',
-            'detail-4.html': '.nav-link.dropdown-toggle',
-            'detail-5.html': '.nav-link.dropdown-toggle',
-            'detail-6.html': '.nav-link.dropdown-toggle',
-            'price.html': '.nav-link.dropdown-toggle',
-            'feature.html': '.nav-link.dropdown-toggle',
-            'team.html': '.nav-link.dropdown-toggle',
-            'testimonial.html': '.nav-link.dropdown-toggle',
-            'quote.html': '.nav-link.dropdown-toggle'
+        const currentPageName = window.location.pathname.split('/').pop();
+        const currentPage = currentPageName && currentPageName.includes('.') ? currentPageName : `${currentPageName || 'index'}.html`;
+        const navItems = document.querySelectorAll('.navbar-nav a.nav-link, .navbar-nav .dropdown-item');
+        const normalizePage = (href) => (href || '').split(/[?#]/)[0].split('/').pop();
+        const sectionPages = {
+            blog: ['blog.html', 'detail.html', 'detail-1.html', 'detail-2.html', 'detail-3.html', 'detail-4.html', 'detail-5.html', 'detail-6.html'],
+            pages: ['price.html', 'feature.html', 'team.html', 'testimonial.html', 'quote.html']
         };
 
-        const selector = mapping[currentPage] || '.nav-item.nav-link[href="index.html"]';
-
-        document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item').forEach((item) => {
-            const isActive = item.matches(selector);
+        navItems.forEach((item) => {
+            const isExactPage = normalizePage(item.getAttribute('href')) === currentPage;
+            const isBlogSection = sectionPages.blog.includes(currentPage) && item.classList.contains('dropdown-toggle') && item.textContent.trim() === 'Blog';
+            const isPagesSection = sectionPages.pages.includes(currentPage) && item.classList.contains('dropdown-toggle') && item.textContent.trim() === 'Pages';
+            const isActive = isExactPage || isBlogSection || isPagesSection;
             item.classList.toggle('active', isActive);
-            if (isActive) {
-                item.setAttribute('aria-current', 'page');
+            item.toggleAttribute('aria-current', isActive);
+        });
+
+        document.querySelectorAll('.dropdown-item.active').forEach((item) => {
+            item.closest('.dropdown')?.querySelector('.dropdown-toggle')?.classList.add('active');
+        });
+    };
+
+    const setPageHero = () => {
+        const heroSlides = [
+            {
+                image: 'carousel-1.jpg',
+                kicker: 'TECH MADE SIMPLE',
+                title: 'Empowering minds through technology'
+            },
+            {
+                image: 'carousel-2.jpeg',
+                kicker: 'TRANSFORMING POTENTIAL INTO PERFORMANCE',
+                title: 'Creative & Innovative Digital Solution'
+            }
+        ];
+
+        document.querySelectorAll('#header-carousel .carousel-item').forEach((slide, index) => {
+            const content = heroSlides[index] || heroSlides[0];
+            const hero = slide.querySelector('img');
+            const kicker = slide.querySelector('.hero-kicker, h5');
+            const title = slide.querySelector('h1');
+
+            if (hero) {
+                hero.src = `img/${content.image}`;
+                hero.alt = 'Mcaddy Tech Solutions technology services';
+            }
+            if (kicker) {
+                kicker.textContent = content.kicker;
+            }
+            if (title) {
+                title.textContent = content.title;
+            }
+        });
+        document.querySelectorAll('#header-carousel a.btn-outline-light').forEach((link) => {
+            link.href = 'contact.html';
+        });
+        document.querySelectorAll('.bg-header').forEach((hero) => {
+            hero.style.backgroundImage = 'linear-gradient(135deg, rgba(9,30,62,.86), rgba(6,163,218,.34)), url(img/carousel-1.jpg)';
+        });
+    };
+
+    const ensureVendorStrip = () => {
+        if (document.querySelector('.vendor-carousel')) {
+            return;
+        }
+
+        const footer = document.querySelector('body > .container-fluid.text-light.mt-5');
+        if (!footer) {
+            return;
+        }
+
+        const logos = Array.from({ length: 9 }, (_, index) => `vendor-${index + 1}.${index === 2 || index === 5 ? 'png' : 'jpg'}`);
+        const vendorItems = logos.map((logo) => `<div class="vendor-logo-item"><img src="img/${logo}" alt="Client logo"></div>`).join('');
+        footer.insertAdjacentHTML('beforebegin', `<div class="container-fluid vendor-strip py-4"><div class="container"><div class="vendor-carousel">${vendorItems}</div></div></div>`);
+    };
+
+    const ensureWhatsAppFooterContact = () => {
+        document.querySelectorAll('body > .container-fluid.text-light.mt-5').forEach((footer) => {
+            if (footer.querySelector('.footer-whatsapp')) {
+                return;
+            }
+
+            const contactColumn = Array.from(footer.querySelectorAll('h6')).find((heading) => heading.textContent.trim() === 'Contact Info')?.closest('.col-lg-3');
+            const whatsappMarkup = `<div class="footer-whatsapp"><i class="fab fa-whatsapp"></i><div><p>WhatsApp</p><a href="https://wa.me/233591642112" target="_blank" rel="noopener noreferrer">+233 591 642 112</a></div></div>`;
+
+            if (contactColumn) {
+                const phone = Array.from(contactColumn.querySelectorAll('p')).find((item) => item.textContent.includes('+2349130694355'));
+                const email = Array.from(contactColumn.querySelectorAll('p')).find((item) => item.textContent.includes('admin@mcaddytechsolutions.com'));
+                if (phone) {
+                    phone.outerHTML = '<a class="footer-contact-link" href="tel:+2349130694355">+2349130694355</a>';
+                }
+                if (email) {
+                    email.outerHTML = '<a class="footer-contact-link" href="mailto:admin@mcaddytechsolutions.com">admin@mcaddytechsolutions.com</a>';
+                }
+                contactColumn.insertAdjacentHTML('beforeend', whatsappMarkup);
             } else {
-                item.removeAttribute('aria-current');
+                footer.querySelector('.container')?.insertAdjacentHTML('afterbegin', `<div class="footer-whatsapp footer-whatsapp-compact">${whatsappMarkup}</div>`);
             }
         });
     };
@@ -65,6 +132,9 @@
     });
 
     activateNavFromPage();
+    setPageHero();
+    ensureVendorStrip();
+    ensureWhatsAppFooterContact();
 
     // Spinner
     var spinner = function () {
@@ -77,7 +147,42 @@
     spinner();
     
     // Initiate the wowjs
-    new WOW().init();
+    if (typeof WOW === 'function') {
+        new WOW().init();
+    }
+
+    if ($.fn.owlCarousel) {
+        $('.testimonial-carousel').owlCarousel({
+            autoplay: true,
+            autoplayTimeout: 5000,
+            smartSpeed: 1000,
+            loop: true,
+            margin: 24,
+            dots: true,
+            responsive: {
+                0: { items: 1 },
+                768: { items: 2 },
+                1200: { items: 2 }
+            }
+        });
+
+        $('.vendor-carousel').owlCarousel({
+            autoplay: true,
+            autoplayTimeout: 2800,
+            smartSpeed: 900,
+            loop: true,
+            margin: 18,
+            dots: false,
+            nav: false,
+            responsive: {
+                0: { items: 2 },
+                576: { items: 3 },
+                768: { items: 4 },
+                992: { items: 5 }
+            }
+        });
+
+    }
 
     // Sticky Navbar
     $(window).scroll(function () {
@@ -116,10 +221,12 @@
     });
 
     // Facts counter
-    $('[data-toggle="counter-up"]').counterUp({
-        delay: 10,
-        time: 2000
-    });
+    if ($.fn.counterUp) {
+        $('[data-toggle="counter-up"]').counterUp({
+            delay: 10,
+            time: 2000
+        });
+    }
 
     // ── Consolidated Form Handlers ─────────────────────────────────────────────
     
