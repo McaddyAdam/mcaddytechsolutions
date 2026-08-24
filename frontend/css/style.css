@@ -332,6 +332,10 @@ h5, h6, .fw-medium {
         border: 1px solid rgba(6,163,218,0.12);
     }
 
+    .navbar-dark .navbar-collapse.mobile-open {
+        display: block !important;
+    }
+
     .navbar-dark .dropdown-menu {
         background: rgba(6, 20, 41, 0.95);
         border: 1px solid rgba(6,163,218,0.1);

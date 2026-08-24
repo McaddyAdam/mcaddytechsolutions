@@ -6,7 +6,22 @@
     const EMAILJS_TEMPLATE_ID = 'template_06z0nqi';
     const EMAILJS_PUBLIC_KEY = '30T2_xK0T6hsn5uR5';
 
-    emailjs.init(EMAILJS_PUBLIC_KEY);
+    if (window.emailjs) {
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+    }
+
+    const setupMobileNavigation = () => {
+        document.querySelectorAll('.navbar-toggler').forEach((toggle) => {
+            const targetSelector = toggle.getAttribute('data-bs-target');
+            const menu = targetSelector ? document.querySelector(targetSelector) : null;
+            if (!menu) return;
+
+            toggle.addEventListener('click', () => {
+                const isOpen = menu.classList.toggle('mobile-open');
+                toggle.setAttribute('aria-expanded', String(isOpen));
+            });
+        });
+    };
 
     const activateNavItem = (link) => {
         const navLinks = document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item');
@@ -135,6 +150,7 @@
     setPageHero();
     ensureVendorStrip();
     ensureWhatsAppFooterContact();
+    setupMobileNavigation();
 
     // Spinner
     var spinner = function () {
