@@ -1,7 +1,7 @@
-(function ($) {
+(() => {
     "use strict";
 
-    // EmailJS configuration
+    const $ = window.jQuery || window.$;
     const EMAILJS_SERVICE_ID = 'service_yr4w7ek';
     const EMAILJS_TEMPLATE_ID = 'template_06z0nqi';
     const EMAILJS_PUBLIC_KEY = '30T2_xK0T6hsn5uR5';
@@ -92,9 +92,11 @@
                 title.textContent = content.title;
             }
         });
+
         document.querySelectorAll('#header-carousel a.btn-outline-light').forEach((link) => {
             link.href = 'contact.html';
         });
+
         document.querySelectorAll('.bg-header').forEach((hero) => {
             hero.style.backgroundImage = 'linear-gradient(135deg, rgba(9,30,62,.86), rgba(6,163,218,.34)), url(img/carousel-1.jpg)';
         });
@@ -112,7 +114,7 @@
 
         const logos = Array.from({ length: 9 }, (_, index) => `vendor-${index + 1}.${index === 2 || index === 5 ? 'png' : 'jpg'}`);
         const vendorItems = logos.map((logo) => `<div class="vendor-logo-item"><img src="img/${logo}" alt="Client logo"></div>`).join('');
-        footer.insertAdjacentHTML('beforebegin', `<div class="container-fluid vendor-strip py-4"><div class="container"><div class="vendor-carousel">${vendorItems}</div></div></div>`);
+        footer.insertAdjacentHTML('beforeend', `<div class="container-fluid vendor-strip py-4"><div class="container"><div class="vendor-carousel">${vendorItems}</div></div></div>`);
     };
 
     const ensureWhatsAppFooterContact = () => {
@@ -140,6 +142,13 @@
         });
     };
 
+    const hideSpinner = () => {
+        const spinner = document.getElementById('spinner');
+        if (spinner) {
+            spinner.classList.remove('show');
+        }
+    };
+
     document.querySelectorAll('.nav-item.nav-link, .nav-link.dropdown-toggle, .dropdown-item').forEach((link) => {
         link.addEventListener('click', function () {
             activateNavItem(this);
@@ -152,185 +161,169 @@
     ensureWhatsAppFooterContact();
     setupMobileNavigation();
 
-    // Spinner
-    var spinner = function () {
-        setTimeout(function () {
-            if ($('#spinner').length > 0) {
-                $('#spinner').removeClass('show');
-            }
-        }, 1);
-    };
-    spinner();
-    
-    // Initiate the wowjs
-    if (typeof WOW === 'function') {
-        new WOW().init();
-    }
+    if ($) {
+        hideSpinner();
 
-    if ($.fn.owlCarousel) {
-        $('.testimonial-carousel').owlCarousel({
-            autoplay: true,
-            autoplayTimeout: 5000,
-            smartSpeed: 1000,
-            loop: true,
-            margin: 24,
-            dots: true,
-            responsive: {
-                0: { items: 1 },
-                768: { items: 2 },
-                1200: { items: 2 }
-            }
-        });
-
-        $('.vendor-carousel').owlCarousel({
-            autoplay: true,
-            autoplayTimeout: 2800,
-            smartSpeed: 900,
-            loop: true,
-            margin: 18,
-            dots: false,
-            nav: false,
-            responsive: {
-                0: { items: 2 },
-                576: { items: 3 },
-                768: { items: 4 },
-                992: { items: 5 }
-            }
-        });
-
-    }
-
-    // Sticky Navbar
-    $(window).scroll(function () {
-        if ($(this).scrollTop() > 45) {
-            $('.navbar').addClass('sticky-top shadow-sm');
-        } else {
-            $('.navbar').removeClass('sticky-top shadow-sm');
+        if (typeof WOW === 'function') {
+            new WOW().init();
         }
-    });
-    
-    // Dropdown on mouse hover
-    const $dropdown = $(".dropdown");
-    const $dropdownToggle = $(".dropdown-toggle");
-    const $dropdownMenu = $(".dropdown-menu");
-    const showClass = "show";
-    
-    $(window).on("load resize", function() {
-        if (this.matchMedia("(min-width: 992px)").matches) {
-            $dropdown.hover(
-                function() {
-                    const $this = $(this);
-                    $this.addClass(showClass);
-                    $this.find($dropdownToggle).attr("aria-expanded", "true");
-                    $this.find($dropdownMenu).addClass(showClass);
-                },
-                function() {
-                    const $this = $(this);
-                    $this.removeClass(showClass);
-                    $this.find($dropdownToggle).attr("aria-expanded", "false");
-                    $this.find($dropdownMenu).removeClass(showClass);
+
+        if ($.fn && $.fn.owlCarousel) {
+            $('.testimonial-carousel').owlCarousel({
+                autoplay: true,
+                autoplayTimeout: 5000,
+                smartSpeed: 1000,
+                loop: true,
+                margin: 24,
+                dots: true,
+                responsive: {
+                    0: { items: 1 },
+                    768: { items: 2 },
+                    1200: { items: 2 }
                 }
-            );
-        } else {
-            $dropdown.off("mouseenter mouseleave");
+            });
+
+            $('.vendor-carousel').owlCarousel({
+                autoplay: true,
+                autoplayTimeout: 2800,
+                smartSpeed: 900,
+                loop: true,
+                margin: 18,
+                dots: false,
+                nav: false,
+                responsive: {
+                    0: { items: 2 },
+                    576: { items: 3 },
+                    768: { items: 4 },
+                    992: { items: 5 }
+                }
+            });
         }
-    });
 
-    // Facts counter
-    if ($.fn.counterUp) {
-        $('[data-toggle="counter-up"]').counterUp({
-            delay: 10,
-            time: 2000
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > 45) {
+                $('.navbar').addClass('sticky-top shadow-sm');
+            } else {
+                $('.navbar').removeClass('sticky-top shadow-sm');
+            }
         });
+
+        const $dropdown = $('.dropdown');
+        const $dropdownToggle = $('.dropdown-toggle');
+        const $dropdownMenu = $('.dropdown-menu');
+        const showClass = 'show';
+
+        $(window).on('load resize', function () {
+            if (this.matchMedia('(min-width: 992px)').matches) {
+                $dropdown.hover(
+                    function () {
+                        const $this = $(this);
+                        $this.addClass(showClass);
+                        $this.find($dropdownToggle).attr('aria-expanded', 'true');
+                        $this.find($dropdownMenu).addClass(showClass);
+                    },
+                    function () {
+                        const $this = $(this);
+                        $this.removeClass(showClass);
+                        $this.find($dropdownToggle).attr('aria-expanded', 'false');
+                        $this.find($dropdownMenu).removeClass(showClass);
+                    }
+                );
+            } else {
+                $dropdown.off('mouseenter mouseleave');
+            }
+        });
+
+        if ($.fn.counterUp) {
+            $('[data-toggle="counter-up"]').counterUp({
+                delay: 10,
+                time: 2000
+            });
+        }
+
+        $(document).ready(function () {
+            $('#newsletterForm').on('submit', function (e) {
+                e.preventDefault();
+                const emailInput = $('#newsletterEmail');
+                const email = emailInput.val().trim();
+                const messageDiv = $('#newsletterMessage');
+                const submitBtn = $(this).find('button[type="submit"]');
+
+                if (!email) return;
+
+                submitBtn.prop('disabled', true).text('...');
+                messageDiv.hide();
+
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    form_type: 'Newsletter Subscription',
+                    from_name: 'Newsletter Subscriber',
+                    from_email: email,
+                    subject: 'Newsletter Subscription',
+                    message: 'A user subscribed to the newsletter with email: ' + email
+                }).then(function () {
+                    messageDiv.html('<span style="color: #4CAF50;">✅ Subscribed successfully!</span>').fadeIn();
+                    emailInput.val('');
+                }).catch(function () {
+                    messageDiv.html('<span style="color: #ff6b6b;">Error sending subscription request.</span>').fadeIn();
+                }).finally(function () {
+                    submitBtn.prop('disabled', false).text('SUBSCRIBE');
+                });
+            });
+
+            $('#contactForm').on('submit', function (e) {
+                e.preventDefault();
+                const form = this;
+                const btn = $(form).find('button[type="submit"]');
+                const msgDiv = $('#contactFormMessage');
+
+                btn.prop('disabled', true).text('Sending...');
+
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    form_type: 'Contact Form',
+                    from_name: $('#contactName').val(),
+                    from_email: $('#contactEmail').val(),
+                    subject: $('#contactSubject').val() || 'Contact Form Submission',
+                    message: $('#contactMessage').val()
+                }).then(function () {
+                    msgDiv.html('<span style="color: #4CAF50;">✅ Message sent successfully!</span>');
+                    form.reset();
+                }).catch(function () {
+                    msgDiv.html('<span style="color: #ff6b6b;">Failed to send. Please try again.</span>');
+                }).finally(function () {
+                    btn.prop('disabled', false).text('Send Message');
+                });
+            });
+
+            $('#quoteForm, #homeQuoteForm').on('submit', function (e) {
+                e.preventDefault();
+                const form = this;
+                const isHome = form.id === 'homeQuoteForm';
+                const btn = $(form).find('button[type="submit"]');
+                const msgDiv = isHome ? $('#homeQuoteFormMessage') : $('#quoteFormMessage');
+                const name = isHome ? $('#homeQuoteName').val() : $('#quoteName').val();
+                const email = isHome ? $('#homeQuoteEmail').val() : $('#quoteEmail').val();
+                const service = isHome ? $('#homeQuoteService').val() : $('#quoteService').val();
+                const message = isHome ? $('#homeQuoteMessage').val() : $('#quoteMessage').val();
+
+                btn.prop('disabled', true).text('Sending...');
+
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    form_type: isHome ? 'Home Quote Form' : 'Service Request Form',
+                    from_name: name,
+                    from_email: email,
+                    subject: 'Service Request: ' + (service || 'General'),
+                    message: message
+                }).then(function () {
+                    msgDiv.html('<span style="color: #4CAF50;">✅ Request submitted successfully!</span>');
+                    form.reset();
+                }).catch(function () {
+                    msgDiv.html('<span style="color: #ff6b6b;">Failed to submit. Please try again.</span>');
+                }).finally(function () {
+                    btn.prop('disabled', false).text(isHome ? 'Submit' : 'Submit Quote Request');
+                });
+            });
+        });
+    } else {
+        hideSpinner();
     }
-
-    // ── Consolidated Form Handlers ─────────────────────────────────────────────
-    
-    $(document).ready(function() {
-        
-        // 1. Newsletter Subscription
-        $('#newsletterForm').on('submit', function(e) {
-            e.preventDefault();
-            const emailInput = $('#newsletterEmail');
-            const email = emailInput.val().trim();
-            const messageDiv = $('#newsletterMessage');
-            const submitBtn = $(this).find('button[type="submit"]');
-
-            if (!email) return;
-
-            submitBtn.prop('disabled', true).text('...');
-            messageDiv.hide();
-
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                form_type: 'Newsletter Subscription',
-                from_name: 'Newsletter Subscriber',
-                from_email: email,
-                subject: 'Newsletter Subscription',
-                message: 'A user subscribed to the newsletter with email: ' + email
-            }).then(function() {
-                messageDiv.html('<span style="color: #4CAF50;">✅ Subscribed successfully!</span>').fadeIn();
-                emailInput.val('');
-            }).catch(function() {
-                messageDiv.html('<span style="color: #ff6b6b;">Error sending subscription request.</span>').fadeIn();
-            }).finally(function() {
-                submitBtn.prop('disabled', false).text('SUBSCRIBE');
-            });
-        });
-
-        // 2. Contact Form
-        $('#contactForm').on('submit', function(e) {
-            e.preventDefault();
-            const form = this;
-            const btn = $(form).find('button[type="submit"]');
-            const msgDiv = $('#contactFormMessage');
-
-            btn.prop('disabled', true).text('Sending...');
-
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                form_type: 'Contact Form',
-                from_name: $('#contactName').val(),
-                from_email: $('#contactEmail').val(),
-                subject: $('#contactSubject').val() || 'Contact Form Submission',
-                message: $('#contactMessage').val()
-            }).then(function() {
-                msgDiv.html('<span style="color: #4CAF50;">✅ Message sent successfully!</span>');
-                form.reset();
-            }).catch(function() {
-                msgDiv.html('<span style="color: #ff6b6b;">Failed to send. Please try again.</span>');
-            }).finally(function() {
-                btn.prop('disabled', false).text('Send Message');
-            });
-        });
-
-        // 3. Quote Form (Request Service)
-        $('#quoteForm, #homeQuoteForm').on('submit', function(e) {
-            e.preventDefault();
-            const form = this;
-            const isHome = form.id === 'homeQuoteForm';
-            const btn = $(form).find('button[type="submit"]');
-            const msgDiv = isHome ? $('#homeQuoteFormMessage') : $('#quoteFormMessage');
-            const name = isHome ? $('#homeQuoteName').val() : $('#quoteName').val();
-            const email = isHome ? $('#homeQuoteEmail').val() : $('#quoteEmail').val();
-            const service = isHome ? $('#homeQuoteService').val() : $('#quoteService').val();
-            const message = isHome ? $('#homeQuoteMessage').val() : $('#quoteMessage').val();
-
-            btn.prop('disabled', true).text('Sending...');
-
-            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                form_type: isHome ? 'Home Quote Form' : 'Service Request Form',
-                from_name: name,
-                from_email: email,
-                subject: 'Service Request: ' + (service || 'General'),
-                message: message
-            }).then(function() {
-                msgDiv.html('<span style="color: #4CAF50;">✅ Request submitted successfully!</span>');
-                form.reset();
-            }).catch(function() {
-                msgDiv.html('<span style="color: #ff6b6b;">Failed to submit. Please try again.</span>');
-            }).finally(function() {
-                btn.prop('disabled', false).text(isHome ? 'Submit' : 'Submit Quote Request');
-            });
-        });
-    });
-
-})(jQuery);
+})();
